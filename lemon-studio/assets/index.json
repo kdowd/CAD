@@ -1,0 +1,26 @@
+{
+ "best": {
+  "name": "best",
+  "source": "bestLemon.jpg",
+  "width": 873,
+  "height": 805,
+  "aspect": 1.084472,
+  "coverage": 0.6578
+ },
+ "third": {
+  "name": "third",
+  "source": "thirdBest.avif",
+  "width": 310,
+  "height": 242,
+  "aspect": 1.280992,
+  "coverage": 0.7199
+ },
+ "second": {
+  "name": "second",
+  "source": "secondbest.avif",
+  "width": 264,
+  "height": 354,
+  "aspect": 0.745763,
+  "coverage": 0.673
+ }
+}

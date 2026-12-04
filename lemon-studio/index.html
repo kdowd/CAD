@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Lemon Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='15' cy='19' rx='11.5' ry='9' fill='%23e8c93a'/%3E%3Cpath d='M21 8.5c2.5-3 7-3.5 8.5-2.5-1 3.5-4.5 5.5-8 4.5z' fill='%233ecf8e'/%3E%3C/svg%3E" />
+<style>
+  :root {
+    /* surfaces — each step is ~1 elevation */
+    --bg:      #0e1016;
+    --panel:   #161922;
+    --panel-2: #1d212c;
+    --border:  #272c38;
+
+    /* text */
+    --text:  #e7e9ef;
+    --muted: #969db0;
+
+    /* one accent, used sparingly */
+    --accent: #3ecf8e;
+    --blue:   #7cc4ff;
+
+    --radius: 12px;
+
+    --font-ui:   ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    height: 100%;
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.65 var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  #app {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    display: block;
+    touch-action: none;
+    cursor: grab;
+  }
+  #app.grabbing { cursor: grabbing; }
+
+  /* ---------------------------------------------------------------- loading */
+  #loading {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: var(--bg);
+    color: var(--muted);
+    font: 13px/1.4 var(--font-mono);
+    letter-spacing: .04em;
+    pointer-events: none;
+    transition: opacity .45s ease;
+    z-index: 30;
+  }
+  #loading.done { opacity: 0; }
+
+  /* -------------------------------------------------------------------- hud */
+  .hud {
+    position: fixed;
+    top: 18px;
+    left: 22px;
+    z-index: 20;
+    pointer-events: none;
+    max-width: 46ch;
+  }
+  .hud .sec-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .hud .hud-sub {
+    margin-top: 4px;
+    font: 12px/1.5 var(--font-mono);
+    color: var(--muted);
+    opacity: .75;
+  }
+  .hud .hud-sub em { color: var(--accent); font-style: normal; }
+  .hud .hud-src {
+    margin-top: 6px;
+    font: 11px/1.5 var(--font-mono);
+    color: var(--muted);
+    opacity: .55;
+  }
+
+  /* ------------------------------------------------------------------ stats */
+  #fps {
+    position: fixed;
+    left: 22px;
+    bottom: 18px;
+    z-index: 20;
+    font: 12px/1 var(--font-mono);
+    color: var(--muted);
+    pointer-events: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #hint {
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    z-index: 20;
+    font: 12px/1 var(--font-mono);
+    color: var(--muted);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 8px 14px;
+    opacity: 0;
+    transition: opacity .35s ease;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  #hint.show { opacity: 1; }
+
+  /* ------------------------------------------------------------------- gui */
+  .lil-gui.lemon-gui {
+    --background-color: var(--panel);
+    --text-color: var(--text);
+    --title-background-color: var(--panel-2);
+    --title-text-color: var(--text);
+    --widget-color: #232834;
+    --hover-color: #2b3140;
+    --focus-color: #39414f;
+    --number-color: var(--accent);
+    --string-color: var(--blue);
+    --font-family: var(--font-ui);
+    --font-size: 11px;
+    --input-font-size: 11px;
+    --name-width: 47%;
+
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    bottom: 12px;
+    height: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    z-index: 25;
+  }
+  .lil-gui.lemon-gui > .lil-title {
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .lil-gui.lemon-gui > .lil-children {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  /* the panel is the only surface with a scrollbar; keep it quiet */
+  .lil-gui.lemon-gui > .lil-children::-webkit-scrollbar { width: 6px; }
+  .lil-gui.lemon-gui > .lil-children::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 3px;
+  }
+
+  @media (max-width: 720px) {
+    .lil-gui.lemon-gui { top: auto; left: 12px; max-height: 56vh; }
+    .hud { max-width: 60vw; }
+    .hud .hud-sub { display: none; }
+    #hint { display: none; }
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.js",
+    "lil-gui": "./vendor/lil-gui.esm.js"
+  }
+}
+</script>
+</head>
+<body>
+  <canvas id="app"></canvas>
+
+  <div class="hud">
+    <div class="sec-label">Lemon Studio</div>
+    <div class="hud-sub">one photo · relit — cutout, de-lit albedo,<br />pore relief and a silhouette dome, shaded in <em>three.js</em></div>
+    <div class="hud-src" id="hudSrc"></div>
+  </div>
+
+  <div id="fps">— fps</div>
+  <div id="hint">drag to move the light · scroll to zoom · shift-drag to pan</div>
+  <div id="loading">loading lemon…</div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
